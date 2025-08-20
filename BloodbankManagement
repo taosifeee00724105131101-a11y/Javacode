@@ -1,0 +1,462 @@
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+
+class Donor {
+    String id;
+    String name;
+    int age;
+    String gender;
+    String contactNo;
+    String bloodGroup;
+    int packets;
+    String donationDate;
+
+    public Donor(String id, String name, int age, String gender, String contactNo, String bloodGroup, int packets, String donationDate) {
+        this.id = id;
+        this.name = name;
+        this.age = age;
+        this.gender = gender;
+        this.contactNo = contactNo;
+        this.bloodGroup = bloodGroup;
+        this.packets = packets;
+        this.donationDate = donationDate;
+    }
+}
+
+class Patient {
+    String id;
+    String name;
+    int age;
+    String gender;
+    String contactNo;
+    String bloodGroup;
+    int packetsNeeded;
+    boolean paymentStatus;
+    int totalCost;
+    String buyingDate;
+
+    public Patient(String id, String name, int age, String gender, String contactNo, String bloodGroup, int packetsNeeded, String buyingDate) {
+        this.id = id;
+        this.name = name;
+        this.age = age;
+        this.gender = gender;
+        this.contactNo = contactNo;
+        this.bloodGroup = bloodGroup;
+        this.packetsNeeded = packetsNeeded;
+        this.paymentStatus = false;
+        this.totalCost = packetsNeeded * BloodBankManagement.PACKET_COST;
+        this.buyingDate = buyingDate;
+    }
+}
+
+public class BloodBankManagement {
+    static List<Donor> donors = new ArrayList<>();
+    static List<Patient> patients = new ArrayList<>();
+    static Scanner scanner = new Scanner(System.in);
+    static String uniqueDonorId = "D001";
+    static String uniquePatientId = "P001";
+    static final int PACKET_COST = 500; // Cost per packet
+
+    public static void main(String[] args) {
+        while (true) {
+            System.out.println("\nBlood Bank Management System");
+            System.out.println("1. Register Donor");
+            System.out.println("2. Show All Donors");
+            System.out.println("3. Search Donor");
+            System.out.println("4. Update Donor");
+            System.out.println("5. Delete Donor");
+            System.out.println("6. Register Patient");
+            System.out.println("7. Show All Patients");
+            System.out.println("8. Search Patient");
+            System.out.println("9. Update Patient");
+            System.out.println("10. Delete Patient");
+            System.out.println("11. Payment Details");
+            System.out.println("12. Exit");
+
+            System.out.print("Choose an option: ");
+            int option = Integer.parseInt(scanner.nextLine());
+
+            switch (option) {
+                case 1: registerDonor(); break;
+                case 2: showAllDonors(); break;
+                case 3: searchDonor(); break;
+                case 4: updateDonor(); break;
+                case 5: deleteDonor(); break;
+                case 6: registerPatient(); break;
+                case 7: showAllPatients(); break;
+                case 8: searchPatient(); break;
+                case 9: updatePatient(); break;
+                case 10: deletePatient(); break;
+                case 11: showPaymentDetails(); break;
+                case 12:
+                    System.out.println("Goodbye!");
+                    System.exit(0);
+                    break;
+                default:
+                    System.out.println("Invalid option. Please choose again.");
+            }
+        }
+    }
+
+    // ---------- Donor Functions ----------
+    private static void registerDonor() {
+        try {
+            System.out.print("Enter donor name: ");
+            String name = scanner.nextLine();
+            System.out.print("Enter age: ");
+            int age = Integer.parseInt(scanner.nextLine());
+            System.out.print("Enter gender: ");
+            String gender = scanner.nextLine();
+            System.out.print("Enter contact number: ");
+            String contactNo = scanner.nextLine();
+            System.out.print("Enter blood group (A+/A-/B+/B-/O+/O-/AB+/AB-): ");
+            String bloodGroup = scanner.nextLine().toUpperCase();
+            System.out.print("Enter number of packets to donate: ");
+            int packets = Integer.parseInt(scanner.nextLine());
+            System.out.print("Enter donation date (YYYY-MM-DD): ");
+            String donationDate = scanner.nextLine();
+
+            Donor donor = new Donor(uniqueDonorId, name, age, gender, contactNo, bloodGroup, packets, donationDate);
+            donors.add(donor);
+            System.out.println("Donor registered successfully with ID: " + uniqueDonorId);
+            uniqueDonorId = String.format("D%03d", Integer.parseInt(uniqueDonorId.substring(1)) + 1);
+        }
+        catch (Exception e) {
+            System.out.println("Error registering donor: " + e.getMessage());
+        }
+    }
+
+    private static void showAllDonors() {
+        if (donors.isEmpty()) {
+            System.out.println("No donors registered.");
+            return;
+        }
+        System.out.println("\nAll Donors:");
+        for (Donor donor : donors) {
+            System.out.println("ID: " + donor.id);
+            System.out.println("Name: " + donor.name);
+            System.out.println("Age: " + donor.age);
+            System.out.println("Gender: " + donor.gender);
+            System.out.println("Contact No: " + donor.contactNo);
+            System.out.println("Blood Group: " + donor.bloodGroup + " (" + getBloodGroupSign(donor.bloodGroup) + ")");
+            System.out.println("Packets Donated: " + donor.packets);
+            System.out.println("Donation Date: " + donor.donationDate);
+            System.out.println("------------------------");
+        }
+    }
+
+    private static String getBloodGroupSign(String bloodGroup) {
+        if (bloodGroup.endsWith("+")) return "Positive";
+        if (bloodGroup.endsWith("-")) return "Negative";
+        return "Unknown";
+    }
+
+    private static void searchDonor() {
+        if (donors.isEmpty()) {
+            System.out.println("No donors registered.");
+            return;
+        }
+        try {
+            System.out.print("Enter donor ID to search: ");
+            String searchId = scanner.nextLine();
+            boolean found = false;
+            for (Donor donor : donors) {
+                if (donor.id.equalsIgnoreCase(searchId)) {
+                    System.out.println("\nDonor Found:");
+                    System.out.println("ID: " + donor.id);
+                    System.out.println("Name: " + donor.name);
+                    System.out.println("Age: " + donor.age);
+                    System.out.println("Gender: " + donor.gender);
+                    System.out.println("Contact No: " + donor.contactNo);
+                    System.out.println("Blood Group: " + donor.bloodGroup + " (" + getBloodGroupSign(donor.bloodGroup) + ")");
+                    System.out.println("Packets Donated: " + donor.packets);
+                    System.out.println("Donation Date: " + donor.donationDate);
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                System.out.println("Donor not found with ID: " + searchId);
+            }
+        }
+        catch (Exception e) {
+            System.out.println("Error searching donor: " + e.getMessage());
+        }
+    }
+
+    private static void updateDonor() {
+        if (donors.isEmpty()) {
+            System.out.println("No donors registered.");
+            return;
+        }
+        try {
+            System.out.print("Enter donor ID to update: ");
+            String updateId = scanner.nextLine();
+            Donor foundDonor = null;
+            for (Donor donor : donors) {
+                if (donor.id.equalsIgnoreCase(updateId)) {
+                    foundDonor = donor;
+                    break;
+                }
+            }
+            if (foundDonor == null) {
+                System.out.println("Donor not found with ID: " + updateId);
+                return;
+            }
+            System.out.println("Updating details for Donor ID: " + foundDonor.id);
+            System.out.print("Enter new name (current: " + foundDonor.name + "): ");
+            String name = scanner.nextLine();
+            foundDonor.name = name.isEmpty() ? foundDonor.name : name;
+            System.out.print("Enter new age (current: " + foundDonor.age + "): ");
+            String ageInput = scanner.nextLine();
+            foundDonor.age = ageInput.isEmpty() ? foundDonor.age : Integer.parseInt(ageInput);
+            System.out.print("Enter new gender (current: " + foundDonor.gender + "): ");
+            String gender = scanner.nextLine();
+            foundDonor.gender = gender.isEmpty() ? foundDonor.gender : gender;
+            System.out.print("Enter new contact number (current: " + foundDonor.contactNo + "): ");
+            String contactNo = scanner.nextLine();
+            foundDonor.contactNo = contactNo.isEmpty() ? foundDonor.contactNo : contactNo;
+            System.out.print("Enter new blood group (current: " + foundDonor.bloodGroup + "): ");
+            String bloodGroup = scanner.nextLine();
+            foundDonor.bloodGroup = bloodGroup.isEmpty() ? foundDonor.bloodGroup : bloodGroup.toUpperCase();
+            System.out.print("Enter new number of packets donated (current: " + foundDonor.packets + "): ");
+            String packetsInput = scanner.nextLine();
+            foundDonor.packets = packetsInput.isEmpty() ? foundDonor.packets : Integer.parseInt(packetsInput);
+            System.out.print("Enter new donation date (current: " + foundDonor.donationDate + "): ");
+            String donationDate = scanner.nextLine();
+            foundDonor.donationDate = donationDate.isEmpty() ? foundDonor.donationDate : donationDate;
+
+            System.out.println("Donor details updated successfully.");
+        }
+        catch (Exception e) {
+            System.out.println("Error updating donor: " + e.getMessage());
+        }
+    }
+
+    private static void deleteDonor() {
+        if (donors.isEmpty()) {
+            System.out.println("No donors registered.");
+            return;
+        }
+        try {
+            System.out.print("Enter donor ID to delete: ");
+            String deleteId = scanner.nextLine();
+            Donor foundDonor = null;
+            for (Donor donor : donors) {
+                if (donor.id.equalsIgnoreCase(deleteId)) {
+                    foundDonor = donor;
+                    break;
+                }
+            }
+            if (foundDonor == null) {
+                System.out.println("Donor not found with ID: " + deleteId);
+                return;
+            }
+            donors.remove(foundDonor);
+            System.out.println("Donor with ID " + deleteId + " deleted successfully.");
+        }
+        catch (Exception e) {
+            System.out.println("Error deleting donor: " + e.getMessage());
+        }
+    }
+
+    // ---------- Patient Functions ----------
+    private static void registerPatient() {
+        try {
+            System.out.print("Enter patient name: ");
+            String name = scanner.nextLine();
+            System.out.print("Enter age: ");
+            int age = Integer.parseInt(scanner.nextLine());
+            System.out.print("Enter gender: ");
+            String gender = scanner.nextLine();
+            System.out.print("Enter contact number: ");
+            String contactNo = scanner.nextLine();
+            System.out.print("Enter blood group (A+/A-/B+/B-/O+/O-/AB+/AB-): ");
+            String bloodGroup = scanner.nextLine().toUpperCase();
+            System.out.print("Enter number of packets needed: ");
+            int packetsNeeded = Integer.parseInt(scanner.nextLine());
+            System.out.print("Enter buying date (YYYY-MM-DD): ");
+            String buyingDate = scanner.nextLine();
+
+            Patient patient = new Patient(uniquePatientId, name, age, gender, contactNo, bloodGroup, packetsNeeded, buyingDate);
+            patients.add(patient);
+            System.out.println("Patient registered successfully with ID: " + uniquePatientId);
+            uniquePatientId = String.format("P%03d", Integer.parseInt(uniquePatientId.substring(1)) + 1);
+        }
+        catch (Exception e) {
+            System.out.println("Error registering patient: " + e.getMessage());
+        }
+    }
+
+    private static void showAllPatients() {
+        if (patients.isEmpty()) {
+            System.out.println("No patients registered.");
+            return;
+        }
+        System.out.println("\nAll Patients:");
+        for (Patient patient : patients) {
+            System.out.println("ID: " + patient.id);
+            System.out.println("Name: " + patient.name);
+            System.out.println("Age: " + patient.age);
+            System.out.println("Gender: " + patient.gender);
+            System.out.println("Contact No: " + patient.contactNo);
+            System.out.println("Blood Group: " + patient.bloodGroup + " (" + getBloodGroupSign(patient.bloodGroup) + ")");
+            System.out.println("Packets Needed: " + patient.packetsNeeded);
+            System.out.println("Buying Date: " + patient.buyingDate);
+            System.out.println("Total Cost: " + patient.totalCost);
+            System.out.println("Payment Status: " + (patient.paymentStatus ? "Paid" : "Pending"));
+            System.out.println("------------------------");
+        }
+    }
+
+    private static void searchPatient() {
+        if (patients.isEmpty()) {
+            System.out.println("No patients registered.");
+            return;
+        }
+        try {
+            System.out.print("Enter patient ID to search: ");
+            String searchId = scanner.nextLine();
+            boolean found = false;
+            for (Patient patient : patients) {
+                if (patient.id.equalsIgnoreCase(searchId)) {
+                    System.out.println("\nPatient Found:");
+                    System.out.println("ID: " + patient.id);
+                    System.out.println("Name: " + patient.name);
+                    System.out.println("Age: " + patient.age);
+                    System.out.println("Gender: " + patient.gender);
+                    System.out.println("Contact No: " + patient.contactNo);
+                    System.out.println("Blood Group: " + patient.bloodGroup + " (" + getBloodGroupSign(patient.bloodGroup) + ")");
+                    System.out.println("Packets Needed: " + patient.packetsNeeded);
+                    System.out.println("Buying Date: " + patient.buyingDate);
+                    System.out.println("Total Cost: " + patient.totalCost);
+                    System.out.println("Payment Status: " + (patient.paymentStatus ? "Paid" : "Pending"));
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                System.out.println("Patient not found with ID: " + searchId);
+            }
+        }
+        catch (Exception e) {
+            System.out.println("Error searching patient: " + e.getMessage());
+        }
+    }
+
+    private static void updatePatient() {
+        if (patients.isEmpty()) {
+            System.out.println("No patients registered.");
+            return;
+        }
+        try {
+            System.out.print("Enter patient ID to update: ");
+            String updateId = scanner.nextLine();
+            Patient foundPatient = null;
+            for (Patient patient : patients) {
+                if (patient.id.equalsIgnoreCase(updateId)) {
+                    foundPatient = patient;
+                    break;
+                }
+            }
+            if (foundPatient == null) {
+                System.out.println("Patient not found with ID: " + updateId);
+                return;
+            }
+            System.out.println("Updating details for Patient ID: " + foundPatient.id);
+            System.out.print("Enter new name (current: " + foundPatient.name + "): ");
+            String name = scanner.nextLine();
+            foundPatient.name = name.isEmpty() ? foundPatient.name : name;
+            System.out.print("Enter new age (current: " + foundPatient.age + "): ");
+            String ageInput = scanner.nextLine();
+            foundPatient.age = ageInput.isEmpty() ? foundPatient.age : Integer.parseInt(ageInput);
+            System.out.print("Enter new gender (current: " + foundPatient.gender + "): ");
+            String gender = scanner.nextLine();
+            foundPatient.gender = gender.isEmpty() ? foundPatient.gender : gender;
+            System.out.print("Enter new contact number (current: " + foundPatient.contactNo + "): ");
+            String contactNo = scanner.nextLine();
+            foundPatient.contactNo = contactNo.isEmpty() ? foundPatient.contactNo : contactNo;
+            System.out.print("Enter new blood group (current: " + foundPatient.bloodGroup + "): ");
+            String bloodGroup = scanner.nextLine();
+            foundPatient.bloodGroup = bloodGroup.isEmpty() ? foundPatient.bloodGroup : bloodGroup.toUpperCase();
+            System.out.print("Enter new number of packets (current: " + foundPatient.packetsNeeded + "): ");
+            String packetsInput = scanner.nextLine();
+            foundPatient.packetsNeeded = packetsInput.isEmpty() ? foundPatient.packetsNeeded : Integer.parseInt(packetsInput);
+            System.out.print("Enter new buying date (current: " + foundPatient.buyingDate + "): ");
+            String buyingDate = scanner.nextLine();
+            foundPatient.buyingDate = buyingDate.isEmpty() ? foundPatient.buyingDate : buyingDate;
+
+            foundPatient.totalCost = foundPatient.packetsNeeded * PACKET_COST;
+
+            System.out.println("Patient details updated successfully.");
+        }
+        catch (Exception e) {
+            System.out.println("Error updating patient: " + e.getMessage());
+        }
+    }
+
+    private static void deletePatient() {
+        if (patients.isEmpty()) {
+            System.out.println("No patients registered.");
+            return;
+        }
+        try {
+            System.out.print("Enter patient ID to delete: ");
+            String deleteId = scanner.nextLine();
+            Patient foundPatient = null;
+            for (Patient patient : patients) {
+                if (patient.id.equalsIgnoreCase(deleteId)) {
+                    foundPatient = patient;
+                    break;
+                }
+            }
+            if (foundPatient == null) {
+                System.out.println("Patient not found with ID: " + deleteId);
+                return;
+            }
+            patients.remove(foundPatient);
+            System.out.println("Patient with ID " + deleteId + " deleted successfully.");
+        }
+        catch (Exception e) {
+            System.out.println("Error deleting patient: " + e.getMessage());
+        }
+    }
+
+    // ---------- Payment Functions ----------
+    private static void showPaymentDetails() {
+        if (patients.isEmpty()) {
+            System.out.println("No patients registered.");
+            return;
+        }
+        System.out.println("\nPatient Payment Details:");
+        for (Patient patient : patients) {
+            System.out.println("ID: " + patient.id);
+            System.out.println("Name: " + patient.name);
+            System.out.println("Contact No: " + patient.contactNo);
+            System.out.println("Blood Group: " + patient.bloodGroup + " (" + getBloodGroupSign(patient.bloodGroup) + ")");
+            System.out.println("Packets Needed: " + patient.packetsNeeded);
+            System.out.println("Total Cost: " + patient.totalCost);
+            System.out.println("Payment Status: " + (patient.paymentStatus ? "Paid" : "Pending"));
+            System.out.println("------------------------");
+        }
+        System.out.print("Enter patient ID to mark payment as done (or press Enter to skip): ");
+        String payId = scanner.nextLine();
+        if (!payId.isEmpty()) {
+            Patient foundPatient = null;
+            for (Patient patient : patients) {
+                if (patient.id.equalsIgnoreCase(payId)) {
+                    foundPatient = patient;
+                    break;
+                }
+            }
+            if (foundPatient != null) {
+                foundPatient.paymentStatus = true;
+                System.out.println("Payment status updated for Patient ID: " + foundPatient.id);
+            }
+            else {
+                System.out.println("Patient not found with ID: " + payId);
+            }
+        }
+    }
+}
